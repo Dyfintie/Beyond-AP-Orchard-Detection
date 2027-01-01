@@ -13,6 +13,8 @@ We studied a tiled YOLO11n detector trained on 2022 imagery from one Italian pea
 | Box regression | 33.71 | 6.42 | 75 |
 | Partial fine-tuning | 38.10 | 5.80 | 73.7 |
 
+Key finding: Improved bounding-box localisation can substantially increase detection performance without changing which orchard photographs are flagged for human review.
+
 AP averages ten IoU thresholds on positive images. Box regression preserved every flag on 147 positives and 138 nominal negatives in all three runs. Fixed class scores help explain this stability. The same eight reference annotations became matches at IoU 0.50 in each run, producing 24 gain events. Repeated views may show the same insect.
 
 Partial fine-tuning changed review decisions. One run added eight flags and cleared seven on a 75-image nominal-negative panel. A nominal negative may still contain an insect. The experiment measures review decisions, and field accuracy and time savings remain open questions.
