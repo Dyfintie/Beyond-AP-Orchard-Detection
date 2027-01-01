@@ -1,0 +1,101 @@
+\section{Data Splits, Update Checks and Numerical Replay}
+\label{app:setup}
+\input{splits}
+The 2022 test dates were 30 August and 12 September. The 2023 test dates were 30 June, 19 July, 9 and 30 August, and 12, 15 and 20 September. Training backgrounds came from positive photographs.
+
+\paragraph{Checkpoint provenance.}
+Repeating epoch-38 inference on all 147 positives reproduced both AP values and matched annotation identities at IoUs 0.50 and 0.75. Above the operating cutoff, the largest coordinate or size discrepancy was below 0.00025 pixel. All 820 nominal negatives reproduced their original decisions and box counts (147 and 258 boxes by year). Frame scores differed by less than $4\times10^{-6}$. The archived negative results lacked coordinates for comparison.
+
+\paragraph{Calibration and optimisation.}
+Paired resizing used five to seven matches per draw (Table~\ref{tab:draws}). We added the regression-only check after inspecting the second fit. The three updates used Ultralytics 8.3.230 with PyTorch 2.11.0 on an NVIDIA Tesla T4. All changed parameters and buffers were inside the regression branch.
+
+\begin{table}[!htb]
+\caption{Ten-photo results on 88 positives. Factors refer to paired resizing. AP columns show the different updates of the original detector on the same draw.}
+\label{tab:draws}
+\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrrr@{}}
+\toprule
+Seed & Pairs & $a_w$ & $a_h$ & Paired AP & Box AP & Partial AP\\
+\midrule
+42 & 7 & 0.864 & 0.809 & 31.95 & 34.17 & 39.22\\
+43 & 5 & 0.864 & 0.823 & 31.84 & 33.62 & 37.90\\
+44 & 5 & 0.781 & 0.923 & 29.42 & 33.36 & 37.18\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Replay boundary.}
+The ancillary program recomputes primary scores and transitions from 214 test boxes, 101,054 predictions, fitted scale factors and panel counts. The remaining checks are tabulated. The package excludes weights and raw archives.
+\clearpage
+\section{Dependence on the Training Sample}
+\label{app:training}
+\paragraph{Nested sample sizes.}
+The highest mean 2023 AP occurred at 50 photographs (Table~\ref{tab:budgets}). These draws shared 39 photographs. The ten-photo runs used 37--44 inputs per epoch, compared with 214--225 at 50 photographs. Both label coverage and training exposure changed.
+
+\begin{table}[!htb]
+\caption{Partial tuning from epoch 38. AP is averaged over draws after scoring each run. Omit excludes 20 September. Ranges show the smallest and largest observed matches at confidence 0.50 among the 143 target annotations.}
+\label{tab:budgets}
+\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Photos & 2022 AP & 2023 AP & Omit AP & $M_{50}$ & $M_{75}$\\
+\midrule
+0 & 12.36 & 16.78 & 10.68 & 83 & 19\\
+10 & 5.80 & 38.10 & 26.57 & 77--94 & 58--70\\
+25 & 5.08 & 38.59 & 26.37 & 74--95 & 60--78\\
+50 & 5.92 & 39.93 & 27.33 & 94--101 & 77--83\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Holding the draw fixed.}
+With the second checkpoint we held inputs and optimisation fixed within each draw and varied trainable layers (Table~\ref{tab:branch}). The class-only update freezes regression and shared features. Under box regression all 93 new strict matches were already matches at IoU 0.50. At that lower threshold we observed one gain and no loss. The 24 gains with the original checkpoint thus depend on the source fit.
+
+\begin{table}[!htb]
+\caption{Second source fit (seed 43, epoch 30). AP is reported for both seasons. The other columns are means on all 88 positive 2023 photographs.}
+\label{tab:branch}
+\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Trainable layers & 2022 AP & 2023 AP & $M_{50}$ & $M_{75}$ & Flags\\
+\midrule
+Frozen & 10.15 & 22.19 & 81.0 & 34.0 & 68.0\\
+Class branch & 10.54 & 24.07 & 70.7 & 31.0 & 59.7\\
+Box branch & 4.21 & 32.60 & 81.3 & 53.3 & 68.0\\
+After first ten & 3.12 & 33.26 & 82.3 & 57.7 & 73.0\\
+All layers & 2.73 & 34.74 & 75.3 & 55.7 & 66.3\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Sampling dependence.}
+A seed controls both photograph selection and optimisation. Their individual effects are unidentified. All comparisons reuse test photographs, so neither draws nor annotation events are independent trials.
+\clearpage
+\section{Calibration, Repeated Views and Inspection Budgets}
+\label{app:sensitivity}
+\paragraph{All early calibration samples.}
+We returned to the original epoch-38 model and the chronological split. This detector scored 18.91 AP on the 76 later positives. Three random draws gave a mean paired-resizing score of 33.88. To measure sensitivity to the chosen photographs we evaluated all $\binom{17}{10}=19{,}448$ early selections, giving equal weight to each. We scored identical multiplier pairs once and weighted them by frequency.
+
+Only five early photographs contributed a qualifying pair. In 6,116 selections, fewer than three matched annotations were available and we retained the original dimensions. Including these cases lowered the mean paired result to 27.75 AP. Label medians averaged 28.39 (Table~\ref{tab:all}). A ranking based on three draws can therefore reverse over the full pool. The quantiles describe variability within this archive.
+
+\begin{table}[!htb]
+\caption{AP over all ten-photo calibration sets. Percentiles refer to later 2023 dates. The final column evaluates the same corrections on the 2022 positives.}
+\label{tab:all}
+\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Rule & Later mean & 5th & Median & 95th & 2022 mean\\
+\midrule
+Label medians & 28.39 & 23.58 & 28.49 & 33.35 & 8.31\\
+Paired resizing & 27.75 & 18.91 & 31.42 & 34.35 & 8.08\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Repeated views.}
+We sorted 2023 positives by time, starting a new sequence when a photograph changed date or lay more than 60 seconds or 0.5 metres horizontally from the sequence's first capture. The 88 photographs formed 34 sequences. Keeping only first views gave 12.82 AP frozen and 27.85 after partial tuning, with 26 versus 26.7 matches. Last views gave 16.53 versus 39.25 AP with 28 versus 29.7 matches. Each subset contained 51 annotations. These position-based groups cannot identify trees, individual insects or camera direction.
+
+\paragraph{Inspection budgets.}
+For the seven target test dates, 88 positives and 114 eligible nominal negatives formed a separate 202-photo pool. We ranked photographs within each day by maximum frozen confidence, breaking ties by a fixed filename hash. Opening up to ten per day selected 70 photographs containing 59 of 143 annotations, with 41 matched automatically. Uniform sampling at the same daily budgets has expected coverage $\sum_d k_d A_d/N_d=33.33$, for $k_d$ opened out of $N_d$ photographs with $A_d$ supplied annotations on day $d$.
+
+The fixed threshold selected 125 photographs containing 125 annotations. A cap of 20 per day opened 135 photographs but covered only 84 annotations. The cap allocated just 20 places to 20 September, when the threshold admitted 49. This illustrates how a fixed allocation can miss concentrations of annotated appearances.

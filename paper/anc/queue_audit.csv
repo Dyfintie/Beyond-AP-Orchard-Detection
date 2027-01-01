@@ -1,0 +1,13 @@
+year,group,seed,frames,flagged,changed_flags,changed_counts,max_abs_score_gap
+2022,positive,42,59,33,0,1,0.0
+2022,nominal_panel,42,63,20,0,0,2.771615982055664e-06
+2022,positive,43,59,33,0,2,0.0
+2022,nominal_panel,43,63,20,0,0,2.771615982055664e-06
+2022,positive,44,59,33,0,1,0.0
+2022,nominal_panel,44,63,20,0,0,2.771615982055664e-06
+2023,positive,42,88,75,0,0,0.0
+2023,nominal_panel,42,75,31,0,0,2.771615982055664e-06
+2023,positive,43,88,75,0,0,0.0
+2023,nominal_panel,43,75,31,0,0,2.771615982055664e-06
+2023,positive,44,88,75,0,2,0.0
+2023,nominal_panel,44,75,31,0,0,2.771615982055664e-06

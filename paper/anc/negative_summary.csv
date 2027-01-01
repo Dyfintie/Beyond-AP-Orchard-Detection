@@ -1,0 +1,3 @@
+year,frames,reference_flags,replay_flags,reference_boxes,replay_boxes,flags_agree,counts_agree,max_abs_score_difference
+2022,408,121,121,147,147,408,408,3.7550926208496094e-06
+2023,412,178,178,258,258,412,412,3.2186508178710938e-06

@@ -1,0 +1,204 @@
+% Compile with pdfLaTeX and BibTeX. The arXiv archive includes main.bbl.
+% Springer LLNCS v2.26, unmodified, CC BY 4.0. See https://ctan.org/pkg/llncs
+\documentclass[runningheads]{llncs}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\urlstyle{same}
+\hypersetup{pdftitle={Does Better Localisation Change Which Orchard Images a Pest Detector Flags?},
+ pdfauthor={Vedika Pandey and Varun Pandey},
+ pdfsubject={Seasonal adaptation and review decisions in Haly.ID drone imagery}}
+\newif\ifextended
+\extendedtrue
+\newcommand{\ap}{\ensuremath{\mathrm{AP}_{50:95}}}
+\newcommand{\hh}{\textit{H.\ halys}}
+
+\begin{document}
+\title{Does Better Localisation Change Which Orchard Images a Pest Detector Flags?}
+\titlerunning{Localisation and Image Review in Orchard Pest Detection}
+\author{Vedika Pandey\inst{1} \and Varun Pandey\inst{2}}
+\authorrunning{Vedika Pandey and Varun Pandey}
+\institute{Independent Researcher, India \and
+Indian Institute of Information Technology Allahabad, Prayagraj, India}
+\maketitle
+
+\begin{abstract}
+A scout reviewing drone images may open any photograph with a detection above a confidence threshold. We study seasonal adaptation of a tiled YOLO11n detector for brown marmorated stink bugs in one Haly.ID pear orchard. With ten labelled 2023 photographs, updating only box regression raised average precision (AP) on 2023 positives from 16.78 to 33.71 on a 0--100 scale, averaged over three draws. All three updates preserved every flag at confidence 0.50 on 147 positives and 138 nominal negatives across two seasons. Of 163 newly obtained matches at 0.75 intersection over union, 154 concerned annotations already matched at 0.50. Earlier-season AP fell from 12.36 to 6.42. Partial fine-tuning reached 38.10 AP in 2023 but changed the review set. In one run a net increase of one flag on 75 nominal negatives concealed eight additions and seven removals. We show how tracking individual annotations and photographs distinguishes better localisation from changes in inspection coverage.
+\keywords{Drone imagery \and Pest detection \and Seasonal adaptation}
+\end{abstract}
+
+\section{Introduction}
+A tighter box may help a scout locate an insect. It can also earn a higher score while leaving the scout with exactly the same photographs to inspect. Conversely, a stable number of alerts can conceal a large change in which scenes reach the scout.
+
+We study the brown marmorated stink bug, \textit{Halyomorpha halys}, in two seasons of Haly.ID drone imagery~\cite{dataset,data}. How much can geometry alone improve average precision (AP)? Which newly matched annotations occur in newly flagged photographs? How sensitive are the answers to the choice of visits?
+
+We track each annotation and photograph through box resizing, regression and partial fine-tuning.
+
+\section{Related Work}
+Prior work detected \hh{} in orchard images and examined occlusion and insect-free aerial views~\cite{yolo,hawk}. We use slicing to preserve small-object detail~\cite{sahi}. Work on pest detection has explored continual test-time adaptation~\cite{fu}. Our setting uses labelled photographs from the target season.
+
+
+
+Few-shot methods have corrected training boxes~\cite{kaul}, and TIDE analyses how detection errors affect AP~\cite{tide}. Camera-trap research has studied how automation changes human review effort~\cite{camera}. We connect these questions by measuring which photographs enter or leave review after a change in localisation.
+
+\section{Study Design}
+\subsection{Photographs, annotations and dates}
+The Haly.ID v8 images come from a pear orchard in Carpi, Italy~\cite{data}. Each positive photograph has at least one supplied insect box. The 566 positives have distinct file hashes and 913 annotated appearances. Individuals may recur. Whole capture dates were assigned to roles before tiling. This separates dates~\cite{roberts} but permits repeated views of a tree across dates.
+
+Training, validation and testing in 2022 used 278, 65 and 59 photographs from seven, two and two dates. The 2023 test held 88 positives across seven dates. Of 76 reserve positives, 13 were used for development and one also appeared in the negative collection, leaving 62 eligible for adaptation.
+
+We held out the largest 2023 date. Only that date follows the last adaptation date, 19 September. This evaluates a partly labelled season. Section~\ref{sec:time} examines a chronological split.
+
+Each negative archive supplied 413 photographs with no accompanying boxes. We call them nominal negatives because insects may still be present. Excluding five truncated 2022 files and the 2023 positive duplicate left 408 and 412 photographs. For paired comparisons we fixed panels of up to three per date (seed 6005), totalling 63 and 75 photographs. Only 6 of 63 and 21 of 75 share positive test dates. Other panel dates can overlap training or development.
+
+\subsection{Source detector and operating point}
+At an input width of 640, the median shorter box side would span about eight pixels. We split each $5{,}184\times3{,}888$ photograph into 35 windows of $1{,}024\times1{,}024$ pixels at nominal stride 768, aligning the last windows with the edges. We clipped boxes with at least half their area inside the window and sampled up to two background windows without intersecting labels per training photograph.
+
+We initialised YOLO11n from pretrained weights~\cite{ultra} and trained for 50 epochs on 2022 data with 640-pixel inputs, seed 42, batch size 8 and AdamW (learning rate 0.001, weight decay 0.0005). Mosaic and mixup were disabled. Epoch 38 maximised tile-validation \ap. At inference the score floor was 0.001. Greedy non-maximum suppression (NMS) used intersection over union (IoU) 0.70 per tile and 0.50 after mapping detections into the original frame. Both stages retained at most 100 boxes.
+
+We report single-class COCO AP (0--100) on positives, averaging interpolated precision at 101 recall levels and ten equally spaced IoUs from 0.50 to 0.95~\cite{coco}. On 2022 positive validation frames we maximised pooled F1 at IoU 0.50 over confidence cutoffs 0.05 to 0.95 in steps of 0.05, breaking ties upwards. We kept the resulting $\tau=0.50$ for all operating decisions.
+
+\subsection{Accounting for review decisions}
+Let $D_m(i)$ contain the merged detections for model $m$ on photograph $i$, each with score $s$. Let $A_i$ be the set of supplied reference boxes on positive photograph $i$. We define the review set $F_m$ and the number $C_m$ of supplied annotations available in the opened positives by
+\begin{equation}
+ F_m=\{i:\exists d\in D_m(i),\ s(d)\geq\tau\}, \qquad
+ C_m=\sum_{i\in F_m\,\cap\,P}|A_i|,
+ \label{eq:flags}
+\end{equation}
+where $P$ is the positive test set. Coverage $C_m$ assumes exhaustive inspection of each opened photograph. A flag can arise from a box on foliage even when the photograph contains a labelled insect.
+
+At each IoU threshold $u$ we match predictions in descending score order to the highest-overlap unused reference meeting $u$ in the same frame. Let $M_m(u)$ contain the matched reference identities (frame, annotation index) at confidence $\tau$. For frozen model $0$ and update $m$, new matches $G=M_m(0.50)\setminus M_0(0.50)$ separate exactly into
+\begin{equation}
+ |G|=\underbrace{|\{(i,j)\in G:i\in F_0\}|}_{\text{already flagged}}
+       +\underbrace{|\{(i,j)\in G:i\in F_m\setminus F_0\}|}_{\text{newly flagged}} .
+ \label{eq:gain}
+\end{equation}
+We also count lost matches, added and cleared flags, and newly strict matches in $M_m(0.75)\setminus M_0(0.75)$ that belonged to $M_0(0.50)$. Matching runs independently at each overlap threshold.
+
+\section{Adaptation and Geometry Controls}
+We drew nested samples of 10, 25 and 50 positive photographs in rounds across dates using seeds 42, 43 and 44. Every ten-photo draw spans all nine eligible dates. The draws overlap. We report each run or the arithmetic mean across draws. Training and adaptation choices after examining the baseline are exploratory.
+
+\paragraph{Dimension controls.}
+The first rule divides the median target label width in a draw by the source training median and repeats this for height. The second uses confident one-to-one matches on the adaptation photographs. For $q\in\{w,h\}$ and matched prediction--reference pairs $B$, we use
+\begin{equation}
+ a_q=\operatorname{median}_{(d,b)\in B}\left[ q(b)/q(d)\right],\qquad q'(d)=a_q q(d).
+ \label{eq:size}
+\end{equation}
+Pairs require score and IoU at least 0.50. We set both factors to one if there are fewer than three pairs. We rescale after NMS, keeping centres fixed before clipping at the frame boundary. The same factors apply in both years. Neither rule changes any score or drops a candidate, so both preserve $F_m$ at every cutoff by construction (Fig.~\ref{fig:example}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.96\linewidth]{geometry.pdf}
+\caption{The same 152-pixel crop before and after paired resizing (seed 42). The prediction crosses IoU 0.75 while the score stays fixed. Dashed outlines mark the supplied annotation. Image from Almstedt et al.~\cite{dataset}, CC BY 4.0, cropped and overlaid.}
+\label{fig:example}
+\end{figure}
+
+\paragraph{Neural updates.}
+Partial fine-tuning freezes the first ten layers. The box-only update trains the regression branch of the detection head while fixing the shared features and classification branch. Each run restarts from the same source checkpoint for six epochs, using AdamW, initial learning rate 0.0003, final rate factor 0.1, weight decay 0.0005, batch size 8 and no warmup, mosaic or mixup. We retain the last epoch. The archived partial runs used mixed precision. The subsequent box-only runs used full precision and took 30, 36 and 30 optimiser steps. We checked that parameters and buffers outside the selected branch were unchanged. These schedules preclude a purely causal comparison of branches on this checkpoint.
+
+Greedy NMS retains a highest-scoring candidate at both stages. With fixed class scores and no extra geometry filter, the maximum score must therefore survive a change in geometry. Lower-ranked boxes can still be suppressed differently. We check the actual scores, box counts and flags.
+\section{Results}
+\subsection{Geometry, detection and retention}
+Frozen AP rose from 12.36 in 2022 to 16.78 in 2023. Removing 20 September (51 photographs, 94 annotations) lowered 2023 AP to 10.68, reversing the comparison. All nine partial updates improved 2023 AP even after that omission. All nine reduced pooled 2022 AP.
+
+\begin{table}[!htb]
+\caption{Ten-photo updates averaged over three draws. Omit excludes 20 September. $M_{50}$ and $M_{75}$ count matches at IoU 0.50 and 0.75. The last three columns use confidence 0.50 on all 88 positive 2023 photographs with 143 annotations.}
+\label{tab:primary}
+\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{AP} & \multicolumn{3}{c}{2023 operating point}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Method & 2022 & 2023 & Omit & $M_{50}$ & $M_{75}$ & Flags\\
+\midrule
+Frozen & 12.36 & 16.78 & 10.68 & 83.0 & 19.0 & 75.0\\
+Label medians & 9.21 & 21.94 & 14.68 & 89.0 & 27.0 & 75.0\\
+Paired resizing & 7.37 & 31.07 & 19.93 & 90.0 & 58.0 & 75.0\\
+Box regression & 6.42 & 33.71 & 22.28 & 90.3 & 64.0 & 75.0\\
+Partial tuning & 5.80 & 38.10 & 26.57 & 87.7 & 65.7 & 73.7\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Paired resizing used seven, five and five matches per draw. It reached 31.07 AP, within 2.64 points of box regression (Table~\ref{tab:primary}). Even this simple correction reduced 2022 AP to 7.37 without changing any weights.
+
+At IoU 0.50, box regression gained eight matches per draw and lost one, one and zero. All 24 gains occurred in previously flagged images. The runs gained 55, 57 and 51 strict matches. Of these 163, 154 already matched at IoU 0.50. The same insect can contribute to several comparisons. Among the same 75 flagged positives, the number with a correct match at IoU 0.50 rose from 63 to 67, 67 and 68.
+
+\subsection{Turnover in the review set}
+Across all 147 positive test photographs and 138 panel photographs, each box-only run preserved every flag (Fig.~\ref{fig:queue}). The largest absolute difference in maximum confidence was below $3\times10^{-6}$. In six positive photograph--run pairs, the number of retained boxes above the threshold changed. Thus preserving the review set does not imply identical outputs.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=.98\linewidth]{turnover.pdf}
+\caption{Changes to the 2023 review set relative to the frozen model, in photographs. The top row holds for each box-only update. Other rows identify the ten-photo sampling seed. Cleared and added counts refer to distinct photographs within a comparison.}
+\label{fig:queue}
+\end{figure}
+
+\begin{table}[!htb]
+\caption{Ten-photo partial tuning on 2023 positives. Gains and losses use IoU 0.50. We partition gains by prior flag status. Coverage includes unmatched annotations.}
+\label{tab:gains}
+\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+& & & \multicolumn{2}{c}{Gains at IoU 0.50} & & \\
+\cmidrule(lr){4-5}
+Run & $M_{50}$ & $M_{75}$ & Prior flag & New flag & Losses & Coverage\\
+\midrule
+Frozen & 83 & 19 & -- & -- & -- & 125\\
+Seed 42 & 92 & 69 & 11 & 2 & 4 & 128\\
+Seed 43 & 94 & 70 & 15 & 3 & 7 & 133\\
+Seed 44 & 77 & 58 & 8 & 1 & 15 & 108\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Only six of 40 gains under partial tuning occurred in newly flagged photographs (Table~\ref{tab:gains}). Seed 44 raised strict matches from 19 to 58 but lost six net matches at IoU 0.50. The 13 removed positives carried 19 annotations and the added one carried two, reducing coverage by 17.
+
+On the 2023 nominal-negative panel, seed 42 raised the alert count from 31 to 32 of 75. Yet 15 decisions changed. Eight photographs entered the review set and seven left. The presence of insects in these photographs remains unverified.
+
+\subsection{A second source fit and later visits}\label{sec:time}
+We refitted YOLO11n with seed 43 on the same source split, selecting epoch 30 by validation. We matched training inputs and optimiser steps across full-precision updates within each ten-photo draw. On the 88 positives, box regression raised AP from 22.19 to 32.60 and kept all 68 flags unchanged. Mean matches at IoU 0.50 rose from 81 to 81.3. Updating all layers reached 34.74 AP but reduced matches to 75.3.
+
+Each seed then sampled ten of the 17 eligible photographs taken by 11 September. We partially fine-tuned this second fit and evaluated 76 photographs with 129 annotations from three later dates. These dates had been examined previously.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=.98\linewidth]{visits.pdf}
+\caption{Chronological check with the second source fit. Counts in parentheses are photographs. The pooled score ranks predictions across visits. The last row pools only 12 and 15 September. Each diamond averages three runs.}
+\label{fig:time}
+\end{figure}
+
+Pooled AP rose from 24.40 to 32.73, while matches at IoU 0.50 changed from 74 to 88, 71 and 58. Only the largest visit improved in mean AP (Fig.~\ref{fig:time}). Omitting it reversed the gain, from 21.45 to 19.56. The checkpoint, adaptation pool and test composition all differ from the main comparison.
+
+\section{Implications and Limitations}
+\paragraph{Choosing an inspection rule.}
+The frozen detector flagged 121 of 408 nominal negatives in 2022 and 178 of 412 in 2023. Lowering the cutoff to 0.30 retrospectively raised the latter count to 289 according to saved frame maxima. Matches on the separate 2023 positives rose from 83 to 91. The different sampling schemes prevent interpreting the ratio of additional alerts to additional matches as a field cost.
+
+\paragraph{What improved localisation can establish.}
+Better localisation might help a scout inspecting only the predicted regions. A scout opening full images would have access to the same labelled appearances under each box update. Measuring time saved requires human observation. Calibration could also absorb differences in annotation practice~\cite{ann}. Independent ratings are pending. We used no ratings from the separate AI-assisted review of masked photographs in these evaluations.
+
+\paragraph{Scope.}
+Repeated views in one orchard, overlapping draws and two source test dates limit generalisation. Larger samples also provided more training tiles. These comparisons cannot identify an optimal budget, count unique insects or estimate prevalence. Future work should freeze the detector before a new campaign, group related views and blind observers to predictions on both flagged and unflagged photographs.
+
+\section{Conclusion}
+On Haly.ID, updating box regression roughly doubled mean AP on 2023 positives while leaving every tested photo-level alert unchanged. This gain came at a cost to 2022 AP. Partial tuning altered the review set and sometimes reduced coverage despite a higher AP. Reporting added and cleared photographs alongside gained and lost matches distinguishes improvements in pointing to an insect from changes in which scenes reach a scout.
+
+\begin{credits}
+\subsubsection{\ackname}
+We thank the Haly.ID team for the public data~\cite{dataset} under
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}. We derived the splits, pixel coordinates, predictions and analyses. OpenAI ChatGPT and Codex assisted with experimental design, code, analysis, figure preparation, drafting and revision.
+\ifextended The appendices document the sample construction, model checks and sensitivity analyses. The ancillary files provide a score replay for the primary comparisons.\fi
+\end{credits}
+\clearpage
+\bibliographystyle{splncs04}
+\bibliography{refs}
+\ifextended
+\clearpage
+\appendix
+\input{appendix}
+\fi
+\end{document}

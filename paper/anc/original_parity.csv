@@ -1,0 +1,3 @@
+year,frames,boxes,archived_ap,replay_ap,archived_matched50,replay_matched50,changed_match_ids50,archived_matched75,replay_matched75,changed_match_ids75,flags_changed,frames_with_same_counts,frames_exact_all_boxes,max_abs_operating_xywh_diff_same_count
+2022,59,71,12.36189097768992,12.36189097768992,27,27,0,8,8,0,0,59,0,0.0001220703125
+2023,88,143,16.78481201837464,16.78481201837464,83,83,0,19,19,0,0,88,0,0.000244140625

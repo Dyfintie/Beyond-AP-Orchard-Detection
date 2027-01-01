@@ -1,0 +1,45 @@
+\begin{thebibliography}{10}
+\providecommand{\url}[1]{\texttt{#1}}
+\providecommand{\urlprefix}{URL }
+\providecommand{\doi}[1]{https://doi.org/#1}
+
+\bibitem{sahi}
+Akyon, F.C., Altinuc, S.O., Temizel, A.: Slicing aided hyper inference and fine-tuning for small object detection. In: IEEE International Conference on Image Processing (2022). \doi{10.1109/ICIP46576.2022.9897990}
+
+\bibitem{dataset}
+Almstedt, L., {Betti Sorbelli}, F., Das, P., Niederpr{\"u}m, D., Palazzetti, L., Pinotti, C.M., Wolf, L.: {Haly.ID}: A multi-year multi-modal dataset for {Halyomorpha halys} ({BMSB}) monitoring in pear orchards ({Italy}, 2021--2023). Zenodo, version 8 (2026). \doi{10.5281/zenodo.20431348}
+
+\bibitem{yolo}
+{Betti Sorbelli}, F., Palazzetti, L., Pinotti, C.M.: {YOLO}-based detection of {Halyomorpha halys} in orchards using {RGB} cameras and drones. Computers and Electronics in Agriculture  \textbf{213},  108228 (2023). \doi{10.1016/j.compag.2023.108228}
+
+\bibitem{tide}
+Bolya, D., Foley, S., Hays, J., Hoffman, J.: {TIDE}: A general toolbox for identifying object detection errors. In: European Conference on Computer Vision (2020), \url{https://arxiv.org/abs/2008.08115}
+
+\bibitem{coco}
+{COCO Consortium}: {COCO} detection evaluation, {Python API}. Object detection evaluation in pycocotools 2.0.11, \url{https://pypi.org/project/pycocotools/2.0.11/}
+
+\bibitem{fu}
+Fu, R., et~al.: Pest detection in dynamic environments: an adaptive continual test-time domain adaptation strategy. Plant Methods  \textbf{21}, ~53 (2025). \doi{10.1186/s13007-025-01371-y}
+
+\bibitem{kaul}
+Kaul, P., Xie, W., Zisserman, A.: Label, verify, correct: A simple few shot object detection method. In: IEEE/CVF Conference on Computer Vision and Pattern Recognition (2022). \doi{10.1109/CVPR52688.2022.01384}
+
+\bibitem{ann}
+Murrugarra-Llerena, J., Kirsten, L.N., Jung, C.R.: Can we trust bounding box annotations for object detection? In: IEEE/CVF Conference on Computer Vision and Pattern Recognition Workshops (2022). \doi{10.1109/CVPRW56347.2022.00528}
+
+\bibitem{camera}
+Norouzzadeh, M.S., Nguyen, A., Kosmala, M., et~al.: Automatically identifying, counting, and describing wild animals in camera-trap images with deep learning. Proceedings of the National Academy of Sciences  \textbf{115} (2018). \doi{10.1073/pnas.1719367115}
+
+\bibitem{data}
+Palazzetti, L., {Betti Sorbelli}, F., Das, P., Almstedt, L., Niederpr{\"u}m, D., Wolf, L., Pinotti, C.M.: A comprehensive dataset of {Halyomorpha halys} for automated detection and monitoring in orchards. Scientific Data  \textbf{13}, ~1059 (2026). \doi{10.1038/s41597-026-07774-3}
+
+\bibitem{hawk}
+Palazzetti, L., Rangarajan, A.K., Dinca, A., Boom, B., Popescu, D., Offermans, P., Pinotti, C.M.: The hawk eye scan: {Halyomorpha halys} detection relying on aerial tele photos and neural networks. Computers and Electronics in Agriculture  \textbf{226},  109365 (2024). \doi{10.1016/j.compag.2024.109365}
+
+\bibitem{roberts}
+Roberts, D.R., Bahn, V., Ciuti, S., et~al.: Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure. Ecography  \textbf{40},  913--929 (2017). \doi{10.1111/ecog.02881}
+
+\bibitem{ultra}
+{Ultralytics}: {Ultralytics YOLO}, version 8.3.230 (2025), \url{https://pypi.org/project/ultralytics/8.3.230/}
+
+\end{thebibliography}
